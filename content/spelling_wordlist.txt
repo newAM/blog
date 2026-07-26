@@ -33,6 +33,7 @@ Dnsmasq
 DoT
 ebay
 Epyc
+extendability
 facto
 fanless
 fanless
@@ -53,6 +54,7 @@ Gogs
 Grafana
 Hackability
 hackability
+hackable
 heatmap
 hextets
 homelab
@@ -118,6 +120,7 @@ recv
 repairability
 roadmap
 routable
+rs
 ruleset
 Ryzen
 Secp
@@ -144,6 +147,7 @@ TP
 trackpad
 udev
 unbuffered
+uncorrectable
 unencrypted
 untrusted
 uptime

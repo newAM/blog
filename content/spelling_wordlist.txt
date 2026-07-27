@@ -55,6 +55,8 @@ Grafana
 Hackability
 hackability
 hackable
+hardcode
+hardcodes
 heatmap
 hextets
 homelab
@@ -79,6 +81,7 @@ keypresses
 KiB
 loopback
 MacBook
+matterjs
 metasearch
 MiB
 microcontroller
@@ -87,6 +90,7 @@ Mikrotik
 Miniflux
 minio
 MXroute
+Nabu
 nameserver
 nameservers
 natively

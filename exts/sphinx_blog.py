@@ -1,16 +1,18 @@
+import os
+import posixpath
+from collections.abc import Callable
+from datetime import datetime
+from typing import Any, ClassVar
+
+from dateutil import tz
+from feedgen.feed import FeedGenerator
+from sphinx.addnodes import document
 from sphinx.application import Sphinx
 from sphinx.util.docutils import SphinxDirective, nodes
 from sphinx.util.nodes import set_source_info
-from sphinx.addnodes import document
-from typing import Any, List, Dict
-from datetime import datetime
-from feedgen.feed import FeedGenerator
-import os
-from dateutil import tz
-import posixpath
 
 
-def _split(a: str) -> List[str]:
+def _split(a: str) -> list[str]:
     return [s.strip() for s in (a or "").split(",")]
 
 
@@ -23,7 +25,7 @@ class BlogPostDirective(SphinxDirective):
     required_arguments = 0
     optional_arguments = 1
     final_argument_whitespace = True
-    option_spec = {
+    option_spec: ClassVar[dict[str, Callable[[str], Any]]] = {
         "tags": _split,
         "category": _split,
         "updated": lambda a: a.strip(),
@@ -52,7 +54,7 @@ class BlogRecentDirective(SphinxDirective):
     required_arguments = 0
     optional_arguments = 1
     final_argument_whitespace = True
-    option_spec = {}
+    option_spec: ClassVar[dict[str, Callable[[str], Any]]] = {}
 
     def run(self):
         node = BlogRecentNode()
@@ -70,7 +72,7 @@ class BlogArchiveDirective(SphinxDirective):
     required_arguments = 0
     optional_arguments = 1
     final_argument_whitespace = True
-    option_spec = {}
+    option_spec: ClassVar[dict[str, Callable[[str], Any]]] = {}
 
     def run(self):
         node = BlogArchiveNode()
@@ -88,7 +90,7 @@ class BlogTagsDirective(SphinxDirective):
     required_arguments = 0
     optional_arguments = 1
     final_argument_whitespace = True
-    option_spec = {}
+    option_spec: ClassVar[dict[str, Callable[[str], Any]]] = {}
 
     def run(self):
         node = BlogTagsNode()
@@ -97,10 +99,14 @@ class BlogTagsDirective(SphinxDirective):
         return [node]
 
 
+class NoTopLevelHeadingError(Exception):
+    pass
+
+
 def top_level_heading(node: nodes.Node, doctree: nodes.document) -> str:
     for title in doctree.findall(nodes.title):
         return title.astext()
-    raise Exception("No top level heading found for the given node")
+    raise NoTopLevelHeadingError("No top level heading found for the given node")
 
 
 def create_tag_reference(tag: str):
@@ -130,13 +136,14 @@ def process_blog_posts(app: Sphinx, doctree: document):
 
         updated = None
         if node["updated"] is not None:
-            updated = datetime.strptime(node["updated"], "%Y-%m-%d")
+            # naive: these are calendar dates, tz is applied later in create_feed
+            updated = datetime.strptime(node["updated"], "%Y-%m-%d")  # noqa: DTZ007
 
         app.builder.env.blog_posts[docname] = {
             "title": top_level_heading(node, doctree),
             "tags": node["tags"],
             "category": node["category"],
-            "date": datetime.strptime(date_pretty, "%Y-%m-%d"),
+            "date": datetime.strptime(date_pretty, "%Y-%m-%d"),  # noqa: DTZ007
             "url": posixpath.join(
                 "https://thinglab.org",
                 app.builder.get_relative_uri(app.config.master_doc, docname),
@@ -162,7 +169,7 @@ def process_blog_posts(app: Sphinx, doctree: document):
 
 
 def post_bullet_list_item(
-    app: Sphinx, docname: str, post_docname: str, post_data: Dict[str, Any]
+    app: Sphinx, docname: str, post_docname: str, post_data: dict[str, Any]
 ) -> nodes.list_item:
     ref = nodes.reference()
     ref["refuri"] = app.builder.get_relative_uri(from_=docname, to=post_docname)
@@ -288,13 +295,11 @@ def create_feed(app: Sphinx):
         feed_entry.published(published)
         if newest_date is None:
             newest_date = published
-        if published > newest_date:
-            newest_date = published
+        newest_date = max(newest_date, published)
         if post_data["updated"] is not None:
             updated = post_data["updated"].replace(tzinfo=tz.gettz("America/Vancouver"))
             print(f"set updated for {post_docname} to {updated}")
-            if updated > newest_date:
-                newest_date = updated
+            newest_date = max(newest_date, updated)
             feed_entry.updated(updated)
         else:
             feed_entry.updated(published)
@@ -308,7 +313,7 @@ def create_feed(app: Sphinx):
         yield
 
 
-def setup(app: Sphinx) -> Dict[str, Any]:
+def setup(app: Sphinx) -> dict[str, Any]:
     app.add_directive("blogpost", BlogPostDirective)
     app.add_directive("blogrecent", BlogRecentDirective)
     app.add_directive("blogarchive", BlogArchiveDirective)

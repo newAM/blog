@@ -1,9 +1,10 @@
 """Svgbob extension for Sphinx"""
 
+import subprocess
+from typing import Any, ClassVar
+
 from sphinx.application import Sphinx
 from sphinx.util.docutils import SphinxDirective, nodes
-from typing import Any, List, Dict
-import subprocess
 
 
 class SvgbobDirective(SphinxDirective):
@@ -14,12 +15,12 @@ class SvgbobDirective(SphinxDirective):
     optional_arguments = 3
     final_argument_whitespace = False
 
-    option_spec = {}
+    option_spec: ClassVar[dict[str, Any]] = {}
 
     # if I make this extension public add this function
     # def is_available(self) -> bool:
 
-    def run(self) -> List[nodes.Node]:
+    def run(self) -> list[nodes.Node]:
         source: str = "\n".join(self.content)
 
         args = [
@@ -45,7 +46,7 @@ class SvgbobDirective(SphinxDirective):
         return [raw_node]
 
 
-def setup(app: Sphinx) -> Dict[str, Any]:
+def setup(app: Sphinx) -> dict[str, Any]:
     app.add_directive("svgbob", SvgbobDirective)
     return {
         "version": "1.0.0",

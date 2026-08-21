@@ -1,7 +1,7 @@
-from datetime import datetime
 import os
 import posixpath
 import sys
+from datetime import datetime, timezone
 
 local_extensions_path = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "..", "exts")
@@ -26,7 +26,7 @@ def current_year() -> int:
             raise ValueError(f"Unable to parse year from {nix_last_modified_date}")
         return int(last_modified_year)
     else:
-        return datetime.now().year
+        return datetime.now(timezone.utc).year
 
 
 copyright = f"2024-{current_year()}, {author}"

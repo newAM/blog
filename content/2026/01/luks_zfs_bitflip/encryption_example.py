@@ -6,8 +6,8 @@
 # ]
 # ///
 
-from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.backends import default_backend
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 # 16-byte AES key
 key: bytes = bytes.fromhex("00000000000000000000000000000000")

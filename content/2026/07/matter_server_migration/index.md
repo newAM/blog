@@ -5,6 +5,7 @@
 ```{blogpost} 2026-07-26
 :category: Home Automation
 :tags: NixOS, Home Automation
+:updated: 2026-08-20
 ```
 
 The [Python `matter-server`] is no longer receiving updates or support, so I migrated to [`matterjs-server`] on NixOS.
@@ -59,9 +60,11 @@ I stopped the service, copied the legacy `matter-server` data over, and restarte
 
 ```bash
 sudo systemctl stop matterjs-server
-sudo cp -r /var/lib/matter-server/* /var/lib/matterjs-server/
+sudo cp -pr /var/lib/matter-server/* /var/lib/matterjs-server/
 sudo systemctl start matterjs-server
 ```
+
+Edited 2026-08-20: A reader pointed out that plain `cp -r` copies files as `root:root` instead of preserving the original `nobody:nogroup` ownership; use `cp -pr` instead to preserve ownership.
 
 On the next start `matterjs-server` logged this warning:
 

@@ -137,13 +137,13 @@ def process_blog_posts(app: Sphinx, doctree: document):
         updated = None
         if node["updated"] is not None:
             # naive: these are calendar dates, tz is applied later in create_feed
-            updated = datetime.strptime(node["updated"], "%Y-%m-%d")  # noqa: DTZ007
+            updated = datetime.strptime(node["updated"], "%Y-%m-%d")
 
         app.builder.env.blog_posts[docname] = {
             "title": top_level_heading(node, doctree),
             "tags": node["tags"],
             "category": node["category"],
-            "date": datetime.strptime(date_pretty, "%Y-%m-%d"),  # noqa: DTZ007
+            "date": datetime.strptime(date_pretty, "%Y-%m-%d"),
             "url": posixpath.join(
                 "https://thinglab.org",
                 app.builder.get_relative_uri(app.config.master_doc, docname),
